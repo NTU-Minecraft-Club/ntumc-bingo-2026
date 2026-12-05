@@ -38,6 +38,11 @@ public final class NtuPattern {
 	private NtuPattern() {
 	}
 
+	/** 給玩家看的圖案示意：■ = 紅石方塊，□ = 不限。 */
+	public static String diagram() {
+		return String.join("\n", PATTERN).replace('o', '■').replace('-', '□');
+	}
+
 	/** 剛放下的紅石方塊 placed 是否讓圖案成形。 */
 	public static boolean matches(Level level, BlockPos placed) {
 		for (Direction right : Direction.Plane.HORIZONTAL) {

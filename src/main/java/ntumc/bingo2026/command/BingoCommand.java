@@ -27,6 +27,7 @@ import ntumc.bingo2026.task.BingoTasks;
 
 /**
  * /bingo map                              取得自己的賓果卡（所有玩家）
+ * /bingo tasks [1-16]                     任務列表／單一任務詳細說明（所有玩家，見 TasksCommand）
  * /bingo submit <10|13>                   提交任務 10（鵝卵石）、13（村民觀察日記）（所有玩家）
  * /bingo reload                           重新讀取 config 與底圖（OP）
  * /bingo debug mark|unmark <1-16> [玩家]   手動打圈/取消（OP）
@@ -42,6 +43,7 @@ public final class BingoCommand {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("bingo")
 			.then(Commands.literal("map").executes(BingoCommand::giveMap))
+			.then(TasksCommand.build())
 			.then(Commands.literal("submit")
 				.then(Commands.argument("task", IntegerArgumentType.integer(1, 16)).executes(BingoCommand::submit)))
 			.then(Commands.literal("reload")

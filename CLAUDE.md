@@ -55,12 +55,13 @@ grep -rn "getUpdatePacket" minecraftSrc/net/minecraft --include=*.java
 | 14 | TODO |
 | 16 鐵砧摔壞 | `FallingBlockEntityMixin#callOnBrokenAfterFall` + `cancelDrop`，30 格內玩家 |
 
-指令（`BingoCommand`）：`/bingo map`、`/bingo submit <10|13>`、`/bingo reload`（OP）、`/bingo debug mark|unmark <1-16> [玩家]`、`/bingo debug clear [玩家]`（OP，要保留）
+任務說明（`TaskInfo`）：每格的簡述與詳細說明。**改判定規則時要一起改這裡的文字**
+
+指令（`BingoCommand`）：`/bingo map`、`/bingo tasks [1-16]`（`TasksCommand`，列表可點擊看詳細）、`/bingo submit <10|13>`、`/bingo reload`（OP）、`/bingo debug mark|unmark <1-16> [玩家]`、`/bingo debug clear [玩家]`（OP，要保留）
 
 ## 待辦
 
 - 任務 14
-- 任務說明（遊戲內顯示各格任務內容）
 - 依連線數決定抽獎資格
 
 ## 慣例

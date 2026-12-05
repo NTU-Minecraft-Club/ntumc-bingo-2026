@@ -120,6 +120,12 @@ public final class BingoData {
 		return record != null && record.completed.containsKey(task);
 	}
 
+	/** @return 完成時間（ISO-8601），未完成時為 null */
+	public static String getCompletedAt(ServerPlayer player, int task) {
+		PlayerRecord record = root.players.get(player.getUUID().toString());
+		return record == null ? null : record.completed.get(task);
+	}
+
 	/** bit (task - 1) = 任務已完成。 */
 	public static int getMarks(ServerPlayer player) {
 		PlayerRecord record = root.players.get(player.getUUID().toString());
