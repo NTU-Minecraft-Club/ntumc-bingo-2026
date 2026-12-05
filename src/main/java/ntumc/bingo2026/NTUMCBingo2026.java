@@ -3,6 +3,7 @@ package ntumc.bingo2026;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -30,7 +31,10 @@ public class NTUMCBingo2026 implements ModInitializer {
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> BingoData.save());
 		ServerTickEvents.END_SERVER_TICK.register(BingoTasks::tick);
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+		// LuckPerms 在預設 phase 的 JOIN 裡才初始化玩家權限，所以排在它之後，否則 canUse 一律是 false
+		Identifier afterDefault = id("after_default");
+		ServerPlayConnectionEvents.JOIN.addPhaseOrdering(Event.DEFAULT_PHASE, afterDefault);
+		ServerPlayConnectionEvents.JOIN.register(afterDefault, (handler, sender, server) -> {
 			BingoMaps.onJoin(handler.player);
 			BingoTasks.onJoin(handler.player);
 		});
