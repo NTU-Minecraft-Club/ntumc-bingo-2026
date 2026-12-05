@@ -30,7 +30,10 @@ public class NTUMCBingo2026 implements ModInitializer {
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> BingoData.save());
 		ServerTickEvents.END_SERVER_TICK.register(BingoTasks::tick);
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> BingoTasks.onJoin(handler.player));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			BingoMaps.onJoin(handler.player);
+			BingoTasks.onJoin(handler.player);
+		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> BingoTasks.onPlayerLeave(handler.player));
 
 		// 任務 2：苦力怕窒息而死，30 格內玩家都算

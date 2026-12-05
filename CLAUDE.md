@@ -29,7 +29,8 @@ grep -rn "getUpdatePacket" minecraftSrc/net/minecraft --include=*.java
 - `MapItemSavedDataMixin`：虛擬地圖的 `getUpdatePacket` 改由 `BingoMaps` 依**觀看者**產生整張 128x128 色塊。同一個 ID（`BOARD_MAP_ID = Integer.MAX_VALUE`）每位玩家看到的都是自己的卡，掛在展示框上也一樣。另外停用 `tickCarriedBy` 和 `toggleBanner`
 - `BingoMapRenderer`：純像素運算，不依賴 MC 類別。底圖加綠圈，再加黃色連線（10 條：4 橫、4 直、2 斜）。`countLines()` 可以拿來算抽獎資格
 - `BackgroundLoader`：讀取 `map_#.dat` 格式（GZip NBT，`data.colors` 為 16384 bytes）當作底圖
-- `BingoConfig`：`config/ntumc-bingo-2026/config.json`，顏色可以填 `"MapColor欄位名:亮度"`（例如 `"EMERALD:HIGH"`）或 packed id 數字
+- `BingoConfig`：`config/ntumc-bingo-2026/config.json`，顏色可以填 `"MapColor欄位名:亮度"`（例如 `"EMERALD:HIGH"`）或 packed id 數字。每次讀取後會寫回，讓新增的欄位自動出現在設定檔裡
+- 加入伺服器（`BingoMaps.onJoin`，由 config 控制，預設都關閉）：`sendJoinMessage` 每次加入都發送可點擊的 `/bingo tasks`、`/bingo map` 提示；`giveMapOnFirstJoin` 在玩家還沒拿過賓果卡時（JSON 的 `mapGiven`，`/bingo map` 也會設定）自動發卡
 
 資料儲存（`ntumc.bingo2026.data.BingoData`）：
 

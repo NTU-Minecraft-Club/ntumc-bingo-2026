@@ -5,10 +5,13 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -98,12 +101,50 @@ public final class BingoMaps {
 		return new ClientboundMapItemDataPacket(id, (byte) 0, true, previous == null ? List.of() : null, patch);
 	}
 
+	public static BingoConfig config() {
+		return config;
+	}
+
+	/** 給玩家一張賓果卡，物品欄滿了就丟在腳下。 */
+	public static void giveBoard(ServerPlayer player) {
+		ItemStack stack = createBoardItem();
+		if (!player.getInventory().add(stack) || !stack.isEmpty()) {
+			player.drop(stack, false, Prediction.SERVER_ONLY);
+		}
+		player.containerMenu.broadcastChanges();
+		BingoData.markMapGiven(player);
+	}
+
+	/** 玩家加入伺服器：依 config 自動發卡、發送提示訊息。 */
+	public static void onJoin(ServerPlayer player) {
+		if (config.giveMapOnFirstJoin && !BingoData.isMapGiven(player)) {
+			giveBoard(player);
+		}
+		if (config.sendJoinMessage) {
+			player.sendSystemMessage(Component.literal("[賓果] ").withStyle(ChatFormatting.GOLD)
+				.append(Component.literal("輸入 ").withStyle(ChatFormatting.WHITE))
+				.append(commandLink("/bingo tasks"))
+				.append(Component.literal(" 查看任務說明；賓果卡弄丟了可以輸入 ").withStyle(ChatFormatting.WHITE))
+				.append(commandLink("/bingo map"))
+				.append(Component.literal(" 再拿一張").withStyle(ChatFormatting.WHITE)));
+		}
+	}
+
+	/** 可點擊執行的指令文字。 */
+	private static Component commandLink(String command) {
+		return Component.literal(command).withStyle(ChatFormatting.AQUA, ChatFormatting.UNDERLINE)
+			.withStyle(s -> s.withClickEvent(new ClickEvent.RunCommand(command.substring(1)))
+				.withHoverEvent(new HoverEvent.ShowText(Component.literal("點擊執行 " + command))));
+	}
+
 	public static ItemStack createBoardItem() {
 		ItemStack stack = new ItemStack(Items.FILLED_MAP);
 		stack.set(DataComponents.MAP_ID, new MapId(BOARD_MAP_ID));
 		stack.set(DataComponents.ITEM_NAME, Component.literal("NTUMC 賓果卡").withStyle(ChatFormatting.GOLD));
 		stack.set(DataComponents.LORE, new ItemLore(List.of(
-			Component.literal("完成任務即可在賓果卡上打圈").withStyle(ChatFormatting.GRAY)
+			Component.literal("完成任務即可在賓果卡上打圈").withStyle(ChatFormatting.GRAY),
+			Component.literal("輸入 /bingo tasks 查看任務說明").withStyle(ChatFormatting.GRAY),
+			Component.literal("賓果卡弄丟了可以輸入 /bingo map 再拿一張").withStyle(ChatFormatting.GRAY)
 		)));
 		// 隱藏 "Id #2147483647" 這行
 		stack.set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.MAP_ID, true));

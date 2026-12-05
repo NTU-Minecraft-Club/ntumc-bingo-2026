@@ -15,7 +15,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.Filterable;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -69,11 +68,7 @@ public final class BingoCommand {
 
 	private static int giveMap(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
 		ServerPlayer player = c.getSource().getPlayerOrException();
-		ItemStack stack = BingoMaps.createBoardItem();
-		if (!player.getInventory().add(stack) || !stack.isEmpty()) {
-			player.drop(stack, false, Prediction.SERVER_ONLY);
-		}
-		player.containerMenu.broadcastChanges();
+		BingoMaps.giveBoard(player);
 		c.getSource().sendSuccess(() -> Component.literal("已給予賓果卡"), false);
 		return 1;
 	}

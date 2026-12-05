@@ -27,6 +27,11 @@ public final class BingoConfig {
 	/** 底圖檔（map_#.dat 格式，GZip NBT）。相對路徑以 config/ntumc-bingo-2026/ 為基準。 */
 	public String backgroundFile = "background_map.dat";
 
+	/** 玩家每次加入伺服器時，發送 /bingo tasks、/bingo map 的提示訊息（可點擊執行）。 */
+	public boolean sendJoinMessage = false;
+	/** 玩家第一次加入伺服器（還沒拿過賓果卡）時自動發一張賓果卡。 */
+	public boolean giveMapOnFirstJoin = false;
+
 	/** 4x4 格線左上角在地圖上的像素座標（0~127）。 */
 	public int gridOriginX = 0;
 	public int gridOriginY = 0;
@@ -93,11 +98,15 @@ public final class BingoConfig {
 				if (config == null) {
 					config = new BingoConfig();
 				}
+				// 寫回一次，讓新版本加入的欄位出現在設定檔裡（失敗也不影響已讀到的設定）
+				try {
+					write(file, config);
+				} catch (IOException e) {
+					NTUMCBingo2026.LOGGER.warn("無法寫回設定檔 {}", file, e);
+				}
 			} else {
 				config = new BingoConfig();
-				try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-					GSON.toJson(config, writer);
-				}
+				write(file, config);
 				NTUMCBingo2026.LOGGER.info("已建立預設設定檔 {}", file);
 			}
 		} catch (IOException | RuntimeException e) {
@@ -107,6 +116,12 @@ public final class BingoConfig {
 
 		config.validate();
 		return config;
+	}
+
+	private static void write(Path file, BingoConfig config) throws IOException {
+		try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
+			GSON.toJson(config, writer);
+		}
 	}
 
 	private void validate() {

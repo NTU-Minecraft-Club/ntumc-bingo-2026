@@ -47,6 +47,8 @@ public final class BingoData {
 		public TreeMap<Integer, String> completed = new TreeMap<>();
 		/** 目前連線數（由 completed 算出，只是方便人工讀檔）。 */
 		public int lines;
+		/** 是否拿過賓果卡（自動發卡或 /bingo map），用來判斷「第一次加入」要不要自動發卡。 */
+		public boolean mapGiven;
 		/** 任務 13 提交的村民觀察日記。 */
 		public Diary diary;
 	}
@@ -118,6 +120,19 @@ public final class BingoData {
 	public static boolean isCompleted(ServerPlayer player, int task) {
 		PlayerRecord record = root.players.get(player.getUUID().toString());
 		return record != null && record.completed.containsKey(task);
+	}
+
+	public static boolean isMapGiven(ServerPlayer player) {
+		PlayerRecord record = root.players.get(player.getUUID().toString());
+		return record != null && record.mapGiven;
+	}
+
+	public static void markMapGiven(ServerPlayer player) {
+		PlayerRecord record = get(player);
+		if (!record.mapGiven) {
+			record.mapGiven = true;
+			save();
+		}
 	}
 
 	/** @return 完成時間（ISO-8601），未完成時為 null */
