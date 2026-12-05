@@ -153,12 +153,16 @@ public final class BingoTasks {
 		if (BingoData.isCompleted(player, ALL_WOODEN_DOORS)) {
 			return;
 		}
-		for (Item door : WOODEN_DOORS) {
-			if (player.getStats().getValue(Stats.ITEM_CRAFTED.get(door)) <= 0) {
-				return;
-			}
+		if (missingWoodenDoors(player).isEmpty()) {
+			complete(player, ALL_WOODEN_DOORS);
 		}
-		complete(player, ALL_WOODEN_DOORS);
+	}
+
+	/** 還沒合成過的木門／木地板門，順序同 {@link #WOODEN_DOORS}。 */
+	public static List<Item> missingWoodenDoors(ServerPlayer player) {
+		return WOODEN_DOORS.stream()
+			.filter(door -> player.getStats().getValue(Stats.ITEM_CRAFTED.get(door)) <= 0)
+			.toList();
 	}
 
 	// ---------------------------------------------------------------- 5. 釣羊

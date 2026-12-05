@@ -7,6 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -15,8 +16,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import ntumc.bingo2026.data.BingoData;
 import ntumc.bingo2026.map.BingoMapRenderer;
+import ntumc.bingo2026.task.BingoTasks;
 import ntumc.bingo2026.task.TaskInfo;
 
 /**
@@ -81,6 +84,10 @@ public final class TasksCommand {
 			message.append("\n").append(Component.literal(paragraph).withStyle(ChatFormatting.WHITE));
 		}
 
+		if (task == BingoTasks.ALL_WOODEN_DOORS) {
+			appendDoorProgress(message, player);
+		}
+
 		message.append("\n");
 		if (info.submit() != null) {
 			message.append(Component.literal("[點我輸入 " + info.submit() + "]")
@@ -96,6 +103,26 @@ public final class TasksCommand {
 
 		c.getSource().sendSuccess(() -> message, false);
 		return completedAt != null ? 1 : 0;
+	}
+
+	/** 任務 3：已合成幾種，以及還沒合成的物品（物品名稱用翻譯鍵，會顯示成玩家的遊戲語言）。 */
+	private static void appendDoorProgress(MutableComponent message, ServerPlayer player) {
+		List<Item> missing = BingoTasks.missingWoodenDoors(player);
+		int total = BingoTasks.WOODEN_DOORS.size();
+		message.append("\n")
+			.append(Component.literal("合成進度：").withStyle(ChatFormatting.YELLOW))
+			.append(Component.literal((total - missing.size()) + "/" + total)
+				.withStyle(missing.isEmpty() ? ChatFormatting.GREEN : ChatFormatting.WHITE));
+		if (missing.isEmpty()) {
+			return;
+		}
+		message.append("\n").append(Component.literal("尚未合成：").withStyle(ChatFormatting.YELLOW));
+		for (int i = 0; i < missing.size(); i++) {
+			if (i > 0) {
+				message.append(Component.literal("、").withStyle(ChatFormatting.GRAY));
+			}
+			message.append(missing.get(i).getDefaultInstance().getHoverName().copy().withStyle(ChatFormatting.RED));
+		}
 	}
 
 	private static Component statusIcon(boolean done) {
