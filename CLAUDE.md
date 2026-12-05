@@ -30,14 +30,37 @@ grep -rn "getUpdatePacket" minecraftSrc/net/minecraft --include=*.java
 - `BingoMapRenderer`：純像素運算，不依賴 MC 類別。底圖加綠圈，再加黃色連線（10 條：4 橫、4 直、2 斜）。`countLines()` 可以拿來算抽獎資格
 - `BackgroundLoader`：讀取 `map_#.dat` 格式（GZip NBT，`data.colors` 為 16384 bytes）當作底圖
 - `BingoConfig`：`config/ntumc-bingo-2026/config.json`，顏色可以填 `"MapColor欄位名:亮度"`（例如 `"EMERALD:HIGH"`）或 packed id 數字
-- `BingoBoards`：玩家進度，bit i 代表第 i 格（row-major）。**目前只存在記憶體裡**，供 `/bingo debug` 測試
 
-指令（`BingoCommand`）：`/bingo map`、`/bingo reload`（OP）、`/bingo debug mark|unmark <1-16> [玩家]`、`/bingo debug clear [玩家]`（OP）
+資料儲存（`ntumc.bingo2026.data.BingoData`）：
+
+- 伺服器根目錄的 `ntumc-bingo-2026-data.json`，每次有變動就整份重寫。玩家人數不會超過 50，刻意保持簡單，不要過度設計
+- 活動結束後由人工讀這個檔整理資料，所以格式要好讀。內容包含玩家名稱、各任務完成時間、連線數、任務 13 的日記內容
+
+任務偵測（`ntumc.bingo2026.task`）：所有判定最後都呼叫 `BingoTasks.complete(player, task)`。任務編號就是賓果卡上的格子編號（1~16，row-major）
+
+| 任務 | 偵測方式 |
+|---|---|
+| 1、8、15 進度 | `PlayerAdvancementsMixin`，登入時也會補判（`adventure/bullseye`、`trade_at_world_height`、`play_jukebox_in_meadows`） |
+| 2 苦力怕窒息 | Fabric `ServerLivingEntityEvents.AFTER_DEATH` + `DamageTypes.IN_WALL`，30 格內玩家 |
+| 3 26 種木門 | `ItemStackMixin#onCraftedBy` 後檢查 vanilla 的 `Stats.ITEM_CRAFTED` |
+| 4 紅石 NTU | `BlockItemMixin#place` → `NtuPattern`（4 個水平方向，直立） |
+| 5 釣羊 | `FishingHookMixin#pullEntity` 登記，`BingoTasks.tick` 追蹤 3 秒內上升 5 格 |
+| 6 金鋤頭 | `ItemStackMixin#applyDamage` |
+| 7 自由落體 | `PlayerMixin#causeFallDamage`（≥100 格、有受傷、沒死） |
+| 9 最大傳送門 | `PortalShapeMixin#createPortalBlocks`（內部 21x21），只算用打火石／火焰彈點火的玩家（`IgniterItemMixin` 在 `useOn` 期間記下玩家） |
+| 10 鵝卵石 | `/bingo submit 10`，扣 27*64 個 |
+| 11 等級 29 | `BingoTasks.tick` 每 tick 檢查 |
+| 12 木炭火把 | `ResultSlotMixin#onTake`（合成格恰好木炭 + 木棒），60 秒滑動窗口 320 次 |
+| 13 日記 | `/bingo submit 13`，主手書本，不含空白 ≥80 字，存進 JSON |
+| 14 | TODO |
+| 16 鐵砧摔壞 | `FallingBlockEntityMixin#callOnBrokenAfterFall` + `cancelDrop`，30 格內玩家 |
+
+指令（`BingoCommand`）：`/bingo map`、`/bingo submit <10|13>`、`/bingo reload`（OP）、`/bingo debug mark|unmark <1-16> [玩家]`、`/bingo debug clear [玩家]`（OP，要保留）
 
 ## 待辦
 
-- 任務完成偵測（16 個任務）
-- 玩家進度持久化儲存
+- 任務 14
+- 任務說明（遊戲內顯示各格任務內容）
 - 依連線數決定抽獎資格
 
 ## 慣例

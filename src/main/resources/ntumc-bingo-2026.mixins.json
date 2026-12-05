@@ -3,7 +3,16 @@
 	"package": "ntumc.bingo2026.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"BlockItemMixin",
+		"FallingBlockEntityMixin",
+		"FishingHookMixin",
+		"IgniterItemMixin",
+		"ItemStackMixin",
 		"MapItemSavedDataMixin",
+		"PlayerAdvancementsMixin",
+		"PlayerMixin",
+		"PortalShapeMixin",
+		"ResultSlotMixin",
 		"ServerLevelMixin"
 	],
 	"injectors": {

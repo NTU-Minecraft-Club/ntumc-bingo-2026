@@ -18,6 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import ntumc.bingo2026.config.BingoConfig;
+import ntumc.bingo2026.data.BingoData;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -84,7 +85,7 @@ public final class BingoMaps {
 			return null;
 		}
 
-		int marks = BingoBoards.getMarks(serverPlayer);
+		int marks = BingoData.getMarks(serverPlayer);
 		long key = ((long) generation << 32) | (marks & 0xFFFFL);
 		Long previous = SENT.put(serverPlayer, key);
 		if (previous != null && previous == key) {
