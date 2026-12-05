@@ -21,6 +21,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
+import ntumc.bingo2026.BingoPermissions;
 import ntumc.bingo2026.data.BingoData;
 import ntumc.bingo2026.map.BingoMapRenderer;
 import org.jspecify.annotations.Nullable;
@@ -98,8 +99,20 @@ public final class BingoTasks {
 
 	// ---------------------------------------------------------------- 完成
 
-	/** @return 這次新完成時回傳 true */
+	/**
+	 * 任務偵測用：沒有 {@link BingoPermissions#USE} 權限的玩家不會完成任務。
+	 *
+	 * @return 這次新完成時回傳 true
+	 */
 	public static boolean complete(ServerPlayer player, int task) {
+		if (BingoData.isCompleted(player, task) || !BingoPermissions.canUse(player)) {
+			return false;
+		}
+		return markCompleted(player, task);
+	}
+
+	/** 不檢查權限直接打圈（/bingo debug mark 用）。 */
+	public static boolean markCompleted(ServerPlayer player, int task) {
 		if (!BingoData.setCompleted(player, task, true)) {
 			return false;
 		}

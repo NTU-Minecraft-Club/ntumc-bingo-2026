@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WritableBookContent;
 import net.minecraft.world.item.component.WrittenBookContent;
+import ntumc.bingo2026.BingoPermissions;
 import ntumc.bingo2026.data.BingoData;
 import ntumc.bingo2026.map.BingoMaps;
 import ntumc.bingo2026.task.BingoTasks;
@@ -41,15 +42,16 @@ public final class BingoCommand {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("bingo")
+			.requires(BingoPermissions::canUseCommand)
 			.then(Commands.literal("map").executes(BingoCommand::giveMap))
 			.then(TasksCommand.build())
 			.then(Commands.literal("submit")
 				.then(Commands.argument("task", IntegerArgumentType.integer(1, 16)).executes(BingoCommand::submit)))
 			.then(Commands.literal("reload")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.requires(BingoPermissions::isAdmin)
 				.executes(BingoCommand::reload))
 			.then(Commands.literal("debug")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.requires(BingoPermissions::isAdmin)
 				.then(cellCommand("mark", true))
 				.then(cellCommand("unmark", false))
 				.then(Commands.literal("clear")
@@ -155,7 +157,7 @@ public final class BingoCommand {
 		int task = IntegerArgumentType.getInteger(c, "cell");
 		for (ServerPlayer target : targets) {
 			if (done) {
-				BingoTasks.complete(target, task);
+				BingoTasks.markCompleted(target, task);
 			} else {
 				BingoData.setCompleted(target, task, false);
 			}

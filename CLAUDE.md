@@ -19,6 +19,15 @@ grep -rn "getUpdatePacket" minecraftSrc/net/minecraft --include=*.java
 - 編譯：`./gradlew compileJava`；打包 jar：`./gradlew build`
 - **不要啟動 `runServer` 或 `minecraftServer` 這類 gradle task**，伺服器由使用者自己開來測
 - 本機測試用的 config 放在 `run/config/ntumc-bingo-2026/`（已 gitignore）
+- LuckPerms 以 `localRuntime` 載入（Modrinth maven，版本見 `gradle.properties` 的 `luckperms_version`），只在本機測試時存在，不是模組的依賴
+
+## 權限（`BingoPermissions`）
+
+- 使用 Fabric API 內建的 `fabric-permission-api-v1`（`PermissionContextOwner#checkPermission`），不直接依賴 LuckPerms。LuckPerms 會把 Identifier `ns:a/b` 轉成節點 `ns.a.b`
+- `ntumc-bingo-2026.use`：任務偵測（`BingoTasks.complete`）、加入訊息／自動發卡、`/bingo` 底下所有指令
+- `ntumc-bingo-2026.admin`：`/bingo reload`、`/bingo debug`
+- 沒裝 LuckPerms（`FabricLoader.isModLoaded("luckperms")`）：行為同原本，所有人可用、管理指令需 OP 等級 2。有裝：沒被授予節點就不能用（OP 也一樣）。控制台等非玩家來源不看節點
+- `/bingo debug mark` 走 `BingoTasks.markCompleted`，不檢查權限
 
 ## 架構
 

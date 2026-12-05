@@ -20,6 +20,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import ntumc.bingo2026.BingoPermissions;
 import ntumc.bingo2026.config.BingoConfig;
 import ntumc.bingo2026.data.BingoData;
 import org.jspecify.annotations.Nullable;
@@ -115,8 +116,11 @@ public final class BingoMaps {
 		BingoData.markMapGiven(player);
 	}
 
-	/** 玩家加入伺服器：依 config 自動發卡、發送提示訊息。 */
+	/** 玩家加入伺服器：依 config 自動發卡、發送提示訊息（沒有 use 權限的玩家都不做）。 */
 	public static void onJoin(ServerPlayer player) {
+		if (!BingoPermissions.canUse(player)) {
+			return;
+		}
 		if (config.giveMapOnFirstJoin && !BingoData.isMapGiven(player)) {
 			giveBoard(player);
 		}
