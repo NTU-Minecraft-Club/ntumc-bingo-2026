@@ -8,6 +8,7 @@
 		"FishingHookMixin",
 		"IgniterItemMixin",
 		"ItemStackMixin",
+		"LayeredCauldronBlockMixin",
 		"MapItemSavedDataMixin",
 		"PlayerAdvancementsMixin",
 		"PlayerMixin",

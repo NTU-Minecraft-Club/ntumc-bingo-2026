@@ -62,7 +62,7 @@ grep -rn "getUpdatePacket" minecraftSrc/net/minecraft --include=*.java
 | 11 等級 29 | `BingoTasks.tick` 每 tick 檢查 |
 | 12 木炭火把 | `ResultSlotMixin#onTake`（合成格恰好木炭 + 木棒），60 秒滑動窗口 320 次 |
 | 13 日記 | `/bingo submit 13`，主手書本，不含空白 ≥80 字，存進 JSON |
-| 14 | TODO |
+| 14 終界使者水鍋釜 | `LayeredCauldronBlockMixin#entityInside`（`WATER_CAULDRON`、`Enderman`），30 格內玩家 |
 | 16 鐵砧摔壞 | `FallingBlockEntityMixin#callOnBrokenAfterFall` + `cancelDrop`，30 格內玩家 |
 
 任務說明（`TaskInfo`）：每格的簡述與詳細說明。**改判定規則時要一起改這裡的文字**
@@ -71,7 +71,6 @@ grep -rn "getUpdatePacket" minecraftSrc/net/minecraft --include=*.java
 
 ## 待辦
 
-- 任務 14
 - 依連線數決定抽獎資格
 
 ## 慣例

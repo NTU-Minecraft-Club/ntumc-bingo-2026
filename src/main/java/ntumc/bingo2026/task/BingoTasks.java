@@ -50,11 +50,11 @@ public final class BingoTasks {
 	public static final int LEVEL_29 = 11;
 	public static final int CHARCOAL_TORCHES = 12;
 	public static final int VILLAGER_DIARY = 13;
-	// 14：TODO
+	public static final int ENDERMAN_CAULDRON = 14;
 	public static final int SOUND_OF_MUSIC = 15;
 	public static final int BREAK_ANVIL = 16;
 
-	/** 任務 2、16：事件發生地點方圓幾格內的玩家都算完成。 */
+	/** 任務 2、14、16：事件發生地點方圓幾格內的玩家都算完成。 */
 	public static final double NEARBY_RADIUS = 30.0;
 
 	private static final Map<Identifier, Integer> ADVANCEMENT_TASKS = Map.of(
